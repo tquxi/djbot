@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="D123 DJ">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <title>Club D123 · DJ obrazovka</title>
+  <link rel="stylesheet" href="/style.css?v=13">
+</head>
+<body class="dj-body">
+  <header class="dj-top">
+    <div class="dj-top-left">
+      <div class="logo logo-d123">D123</div>
+      <div>
+        <h1 id="dj-event-name">DJ</h1>
+        <div class="dj-sub">
+          <button class="code-chip" id="copy-link" data-i18n-title="copy_link">…</button>
+          <button class="pin-chip" id="pin-chip" hidden data-i18n-title="pin_chip_title">PIN: …</button>
+          <span class="hosts-pill" id="hosts-pill" data-i18n-title="hosts_title">👥 0</span>
+          <span class="songs-pill" id="songs-pill" data-i18n-title="songs_title">🎵 0</span>
+          <span class="fire-pill" id="fire-pill" data-i18n-title="fire_pill_title">🔥 0</span>
+          <button class="open-pill" id="open-toggle" data-i18n-title="open_toggle_title">● Otevřeno</button>
+        </div>
+      </div>
+    </div>
+    <div class="dj-top-right">
+      <button class="icon-btn" id="lang-toggle" title=""></button>
+      <button class="icon-btn" id="btn-announce" data-i18n-title="announce_title"><span class="ic">📢</span><span class="lbl" data-i18n="lbl_announce">Hláška</span></button>
+      <button class="icon-btn" id="btn-contest" data-i18n-title="contest_btn_title"><span class="ic">🏆</span><span class="lbl" data-i18n="lbl_contest">Soutěž</span><b class="badge" id="contest-count" hidden>0</b></button>
+      <button class="icon-btn" id="btn-qr" data-i18n-title="qr_btn_title"><span class="ic">▣</span><span class="lbl" data-i18n="lbl_qr">QR kód</span></button>
+      <button class="icon-btn" id="btn-bans" data-i18n-title="bans_btn_title"><span class="ic">⛔</span><span class="lbl" data-i18n="lbl_bans">Bany</span><b class="badge" id="bans-count" hidden>0</b></button>
+      <button class="icon-btn" id="btn-stats" data-i18n-title="stat_btn_title"><span class="ic">📊</span><span class="lbl" data-i18n="lbl_stats">Statistiky</span></button>
+      <button class="icon-btn" id="btn-theme" data-i18n-title="theme_btn_title"><span class="ic">🎨</span><span class="lbl" data-i18n="lbl_theme">Téma</span></button>
+      <button class="icon-btn" id="btn-clear" data-i18n-title="clear_btn_title"><span class="ic">🧹</span><span class="lbl" data-i18n="lbl_clear">Uklidit</span></button>
+      <button class="icon-btn" id="btn-logout" data-i18n-title="logout_title"><span class="ic">🚪</span><span class="lbl" data-i18n="lbl_logout">Odhlásit</span></button>
+      <label class="sound-toggle" data-i18n-title="sound_btn_title">
+        <input type="checkbox" id="sound-toggle"> <span>🔔</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap dj-wrap">
+
+    <!-- Konfigurace / nový event -->
+    <section id="dj-setup" class="screen dj-setup" hidden>
+      <h2 data-i18n="dj_screen">DJ obrazovka</h2>
+      <p class="muted" data-i18n="dj_desc">Vytvoř si vlastní event nebo se připoj k existujícímu.</p>
+
+      <!-- DJ účet -->
+      <div id="dj-auth" class="auth-box">
+        <p class="muted" data-i18n="dj_auth_hint">Přihlas se, ať ti eventy zůstanou uložené i po restartu počítače.</p>
+        <form id="dj-auth-form">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="auth-tab-login" data-i18n="dj_auth_login">Přihlásit se</button>
+            <button type="button" class="auth-tab" id="auth-tab-reg" data-i18n="dj_auth_register">Vytvořit účet</button>
+          </div>
+          <label class="field" id="auth-name-field" hidden>
+            <span data-i18n="dj_auth_name">Jméno / přezdívka</span>
+            <input id="auth-name" type="text" maxlength="60" autocomplete="name">
+          </label>
+          <label class="field">
+            <span data-i18n="dj_auth_login_label">Účet (login nebo e-mail)</span>
+            <input id="auth-login" type="text" maxlength="64" autocomplete="username" spellcheck="false">
+          </label>
+          <label class="field">
+            <span data-i18n="dj_auth_pass">Heslo</span>
+            <input id="auth-pass" type="password" autocomplete="current-password">
+          </label>
+          <button class="btn btn-primary btn-big" id="auth-submit" type="submit">Přihlásit se</button>
+          <div id="auth-err" class="err" hidden></div>
+        </form>
+        <div id="dj-auth-ok" hidden>
+          <p class="auth-user">
+            <strong id="dj-auth-name"></strong>
+            <button class="btn btn-ghost" id="auth-logout" type="button" data-i18n="dj_auth_logout">Odhlásit se</button>
+          </p>
+          <div class="auth-mine">
+            <h3 data-i18n="dj_auth_mine">Moje eventy</h3>
+            <div id="dj-mine-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <form id="dj-setup-form">
+        <label class="field">
+          <span data-i18n="dj_name_label">Jméno / název eventu</span>
+          <input id="dj-name" type="text" data-i18n-ph="dj_name_place" placeholder="např. D123 Šumperk – so 22.8." autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-i18n="dj_code_label">Kód eventu</span>
+          <em data-i18n="dj_code_hint">(nech prázdné pro náhodný kód)</em>
+          <input id="dj-code" type="text" maxlength="4" data-i18n-ph="dj_code_place" placeholder="např. 7F2K" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span data-i18n="dj_pin_label">PIN (heslo DJ obrazovky)</span>
+          <input id="dj-pin" type="text" inputmode="numeric" maxlength="4" data-i18n-ph="dj_pin_place" placeholder="4 číslice" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="btn btn-primary btn-big" type="submit" data-i18n="dj_enter_btn">Otevřít / vytvořit event</button>
+      </form>
+      <div id="dj-setup-err" class="err" hidden></div>
+    </section>
+
+    <!-- Hlavní řízení -->
+    <section id="dj-main" class="screen" hidden>
+
+      <div class="tv-strips">
+        <div class="queue-panel">
+          <div class="queue-head">
+            <h2 class="panel-title" data-i18n="queue_title">Fronta nových žádostí</h2>
+            <button class="demo-btn" id="demo-btn" type="button" data-i18n-title="demo_btn_title"><span data-i18n="demo_btn">+ Demo žádost</span></button>
+          </div>
+          <div id="pending-list" class="card-list"></div>
+        </div>
+
+        <div class="setlist-panel">
+          <div class="setlist-head">
+            <h2 class="panel-title" data-i18n="setlist_title">Setlist · přijaté</h2>
+            <div class="sort-toggle" role="group" aria-label="Seřazení setlistu">
+              <button type="button" data-sort="queue" class="active" data-i18n="sort_order">Pořadí</button>
+            </div>
+          </div>
+          <div id="setlist" class="card-list"></div>
+        </div>
+      </div>
+
+      <details id="done-box">
+        <summary><span data-i18n="done_sum">Zamítnuté / odehrané</span> (<span id="done-count">0</span>)</summary>
+        <div id="done-list" class="card-list"></div>
+      </details>
+    </section>
+  </main>
+
+  <!-- PIN prompt -->
+  <div class="modal" id="pin-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="pin-modal">✕</button>
+      <h2 data-i18n="pin_chip_title">🔐 PIN DJ obrazovky</h2>
+      <p class="muted" data-i18n="dj_pin_prompt">Tento event je chráněný PINem. Zadej PIN DJ obrazovky:</p>
+      <input id="pin-input" class="pin-input" type="text" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" spellcheck="false">
+      <div id="pin-err" class="err" hidden></div>
+      <button class="btn btn-primary btn-big" id="pin-submit" type="button" data-i18n="dj_pin_form_btn">Přihlásit se</button>
+    </div>
+  </div>
+
+  <!-- QR modal -->
+  <div class="modal" id="qr-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="qr-modal">✕</button>
+      <h2 data-i18n="share_title">Sdílej s hosty</h2>
+      <img id="qr-img" alt="QR kód pro připojení hostů">
+      <p class="qr-link" id="qr-link"></p>
+      <p class="qr-local" id="qr-local"></p>
+      <button class="btn btn-primary" id="qr-copy" type="button" data-i18n="copy_link">Zkopírovat odkaz</button>
+    </div>
+  </div>
+
+  <!-- Statistiky -->
+  <div class="modal" id="stats-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="stats-modal">✕</button>
+      <h2 data-i18n="stats_title">Statistiky noci</h2>
+      <div id="stats-body"></div>
+    </div>
+  </div>
+
+  <!-- Banovaní hosté -->
+  <div class="modal" id="bans-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="bans-modal">✕</button>
+      <h2 data-i18n="bans_title">🚫 Banovaní hosté</h2>
+      <div id="bans-body"></div>
+    </div>
+  </div>
+
+  <!-- Téma obrazovky -->
+  <div class="modal" id="theme-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="theme-modal">✕</button>
+      <h2 data-i18n="theme_title">🎨 Téma obrazovky</h2>
+      <p class="muted" data-i18n="theme_hint">Barvy se aplikují na DJ obrazovku, TV i telefony hostů v reálném čase.</p>
+      <div class="theme-grid" id="theme-grid"></div>
+      <div class="theme-custom">
+        <span data-i18n="theme_custom">Vlastní barva:</span>
+        <input type="color" id="theme-accent" value="#d33d69">
+        <button class="btn btn-ghost" id="theme-reset" type="button" data-i18n="theme_reset">Vrátit Club D123</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hláška hostům -->
+  <div class="modal" id="announce-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="announce-modal">✕</button>
+      <h2 data-i18n="announce_title">📢 Hláška hostům</h2>
+      <p class="muted small" data-i18n="announce_hint">Zobrazí se hostům i na TV obrazovce a rozešle se jim notifikace.</p>
+      <label class="field">
+        <span data-i18n="announce_text_label">Text hlášky</span>
+        <input id="announce-text" type="text" maxlength="120" data-i18n-ph="announce_place" placeholder="např. Připojte se k pultu…" autocomplete="off">
+      </label>
+      <div id="announce-err" class="err" hidden></div>
+      <button class="btn btn-primary" id="announce-send" type="button" data-i18n="announce_send">Poslat hostům</button>
+      <button class="btn btn-ghost" id="announce-clear" type="button" data-i18n="announce_clear">Smazat aktuální hlášku</button>
+    </div>
+  </div>
+
+  <!-- Soutěž Skladba večera -->
+  <div class="modal" id="contest-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="contest-modal">✕</button>
+      <h2>🏆 Skladba večera</h2>
+      <div id="contest-body"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js?v=13"></script>
+  <script src="/dj.js?v=13"></script>
+</body>
+</html>

@@ -1,0 +1,839 @@
+:root {
+  --bg: #050505;
+  --bg2: #101014;
+  --card: #17171c;
+  --card2: #1f1f26;
+  --border: #2d2d36;
+  --text: #f5f5f7;
+  --muted: #a6a6a6;
+  --accent: #d33d69;
+  --accent-dim: rgba(211, 61, 105, 0.16);
+  --ok: #54e07b;
+  --ok-dim: rgba(84, 224, 123, 0.14);
+  --danger: #db142c;
+  --danger-dim: rgba(219, 20, 44, 0.16);
+  --warn: #f9e7bd;
+  --warn-dim: rgba(249, 231, 189, 0.12);
+  --glow1: rgba(124, 58, 237, 0.22);
+  --glow2: rgba(57, 255, 136, 0.10);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, var(--glow1), transparent 60%),
+    radial-gradient(1000px 500px at -10% 110%, var(--glow2), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+
+.wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 90px; }
+.dj-wrap { max-width: 1100px; padding-bottom: 40px; }
+
+/* ---------- Obecné prvky ---------- */
+.logo-row { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 18px 0 22px; }
+.logo {
+  width: 46px; height: 46px; border-radius: 14px; flex: none;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #101024));
+  color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 0.03em;
+  box-shadow: 0 4px 18px -4px var(--glow1), inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+.logo-row h1 { font-size: 22px; margin: 0; letter-spacing: 0.2px; }
+
+h2 { margin: 0 0 6px; font-size: 19px; }
+.muted, .sub { color: var(--muted); }
+.muted { margin: 4px 0 14px; }
+.small { font-size: 12px; }
+.err { color: var(--danger); font-size: 13px; margin: 8px 0; }
+
+.screen[hidden] { display: none !important; }
+
+/* ---------- Formuláře ---------- */
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.field em { font-style: normal; font-weight: normal; }
+
+input:not([type="checkbox"]):not([type="color"]), textarea {
+  width: 100%;
+  padding: 14px 14px;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+input:focus { border-color: var(--accent); }
+
+.code-input {
+  text-align: center;
+  font-size: 34px !important;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  padding: 18px 6px !important;
+  border-radius: 14px !important;
+}
+
+/* ---------- Tlačítka ---------- */
+.btn {
+  display: block; width: 100%;
+  border: none; cursor: pointer;
+  font-size: 16px; font-weight: 700;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-top: 10px;
+  transition: transform 0.05s, filter 0.15s;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; }
+.btn-big { padding: 18px; font-size: 18px; border-radius: 14px; }
+.btn-primary {
+  background: linear-gradient(135deg, #d33d69, #8b2a2b);
+  color: #fff;
+}
+.btn-ghost {
+  background: var(--card); color: var(--text);
+  border: 1.5px solid var(--border);
+  width: auto; padding: 12px 16px;
+}
+
+/* ---------- Status karty (host) ---------- */
+.event-chip {
+  display: inline-block;
+  background: var(--card2); border: 1px solid var(--border);
+  padding: 7px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.section-title { margin: 4px 0 12px; }
+
+.my-requests { display: grid; gap: 10px; margin-bottom: 14px; }
+.req-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.req-card strong { display: block; font-size: 16px; }
+.req-card .sub { display: block; font-size: 13px; }
+.req-head { margin-bottom: 8px; }
+
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700;
+  padding: 5px 12px; border-radius: 999px;
+}
+.st-pending { background: rgba(255, 196, 77, 0.15); color: var(--warn); }
+.st-accepted { background: var(--ok-dim); color: var(--ok); }
+.st-rejected { background: var(--danger-dim); color: var(--danger); }
+.st-played { background: var(--card2); color: var(--muted); }
+
+.empty { color: var(--muted); text-align: center; padding: 18px 0; font-size: 14px; }
+
+.pulse { animation: pulse 0.9s ease; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(84, 224, 123, 0.55); }
+  70% { box-shadow: 0 0 0 14px rgba(84, 224, 123, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(84, 224, 123, 0); }
+}
+
+/* Animace při schválení / zamítnutí skladby */
+.flash-accept { animation: flaccept 0.8s ease; }
+@keyframes flaccept {
+  0% { transform: scale(1); border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; }
+  35% { transform: scale(1.03); border-color: #fff; box-shadow: 0 0 0 1px #fff inset, 0 0 0 12px rgba(84, 224, 123, 0); }
+  100% { transform: scale(1); border-color: var(--border); box-shadow: 0 0 0 0 rgba(84, 224, 123, 0); }
+}
+.flash-reject { animation: flreject 0.7s ease; }
+@keyframes flreject {
+  0% { transform: translateX(0); border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+  100% { transform: translateX(0); border-color: var(--border); box-shadow: 0 0 0 8px rgba(255, 82, 82, 0); }
+}
+
+/* ---------- Footer status ---------- */
+.foot {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(11, 12, 23, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+.dot.ok { background: var(--ok); }
+
+/* =========================================================
+   DJ OBRAZOVKA
+   ========================================================= */
+.dj-top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-top));
+  background: rgba(11, 12, 23, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.dj-top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dj-top h1 { font-size: 17px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45vw; }
+.dj-sub { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.code-chip {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.1em;
+  background: var(--card2); border: 1px solid var(--accent);
+  color: var(--accent); padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  font-family: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw;
+}
+.hosts-pill { font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.pin-chip {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.1em;
+  background: var(--card2); border: 1px solid var(--warn);
+  color: var(--warn); padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+}
+.lang-toggle-fixed { position: fixed; top: 12px; right: 12px; z-index: 50; }
+.logo-row .lang-toggle { margin-left: auto; }
+.pin-input {
+  width: 100%; font-size: 28px; letter-spacing: 0.6em; text-align: center;
+  font-family: inherit; font-weight: 800;
+  background: var(--card); color: var(--text);
+  border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; margin: 8px 0 14px;
+}
+.dj-top-right { display: flex; align-items: center; gap: 8px; }
+.sound-toggle { display: inline-flex; align-items: center; gap: 4px; }
+.sound-toggle input { accent-color: var(--accent); width: 18px; height: 18px; }
+.icon-btn {
+  position: relative;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  font-size: 15px; line-height: 1; padding: 5px 8px; cursor: pointer; font-family: inherit;
+  transition: border-color 0.12s, transform 0.05s, background 0.12s;
+}
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn .lbl {
+  font-size: 9px; font-weight: 800; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+}
+.icon-btn .badge {
+  position: absolute; top: 0; right: 0; transform: translate(30%, -30%);
+  min-width: 14px; height: 14px; padding: 0 4px;
+  font-size: 9px; line-height: 14px; font-weight: 800; text-align: center;
+  color: #fff; background: var(--danger); border-radius: 999px;
+}
+.icon-btn .badge.pop { animation: firepop 0.4s ease; }
+.songs-pill { font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.host-theme-btn { font-size: 15px; margin-left: 4px; }
+
+.dj-setup { max-width: 520px; margin: 30px auto; }
+
+.auth-box {
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--card); padding: 16px; margin-bottom: 22px;
+}
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.auth-tab {
+  flex: 1; padding: 9px 8px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: transparent; color: var(--muted); font-weight: 700; cursor: pointer;
+}
+.auth-tab.active { background: var(--accent); border-color: var(--accent); color: var(--accent-bg, #fff); }
+.auth-user { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.auth-mine h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+.mine-item {
+  width: 100%; text-align: left; background: var(--card2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+  font-size: 14px; cursor: pointer; margin-bottom: 6px;
+}
+.mine-item em { color: var(--muted); font-style: normal; font-size: 12px; margin-left: 8px; }
+.mine-item:hover { border-color: var(--accent); }
+
+.tv-strips { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 900px) {
+  .tv-strips { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.card-list { display: grid; gap: 10px; }
+
+.panel-title { font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.queue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.demo-btn {
+  background: var(--card2); border: 1px dashed var(--muted);
+  color: var(--muted); border-radius: 8px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  padding: 6px 10px; font-family: inherit; white-space: nowrap;
+}
+.demo-btn:hover { border-color: var(--warn); color: var(--warn); }
+.setlist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.sort-toggle { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.sort-toggle button {
+  background: var(--card); color: var(--muted); border: none;
+  font-size: 12px; font-weight: 700; padding: 7px 12px; cursor: pointer; font-family: inherit;
+}
+.sort-toggle button.active { background: var(--ok-dim); color: var(--ok); }
+
+.dj-card {
+  display: flex; gap: 10px; align-items: stretch;
+  padding: 0; overflow: hidden;
+}
+.dj-card-main { flex: 1; padding: 12px 14px; min-width: 0; }
+.dj-card-main strong { font-size: 17px; }
+.dj-meta { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+
+.bpm {
+  display: inline-block;
+  font-size: 15px; font-weight: 800;
+  background: var(--bg2); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 8px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.bpm.auto { color: var(--warn); border-color: rgba(255, 196, 77, 0.35); }
+.bpm[hidden] { display: none; }
+
+.bpm-input {
+  width: 84px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-in { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.auto-match { font-size: 11px; color: #7b80ad; margin-top: 6px; }
+
+.dj-actions {
+  display: flex; flex-direction: column;
+  flex: none;
+  gap: 1px;
+  width: 74px;
+}
+.act {
+  border: none; cursor: pointer;
+  font-size: 15px; font-weight: 800;
+  font-family: inherit; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  flex: 1; padding: 8px 4px;
+  transition: filter 0.1s, transform 0.05s;
+}
+.act small { font-size: 10px; font-weight: 600; opacity: 0.85; }
+.act:active { filter: brightness(1.25); transform: scale(0.96); }
+.act-yes { background: var(--ok); color: #06110b; }
+.act-no { background: var(--danger); }
+
+/* Setlist řádky */
+.setcard { align-items: center; padding: 10px 12px; }
+.play-no {
+  flex: none;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  background: var(--ok-dim); color: var(--ok);
+  border-radius: 10px; font-weight: 800; font-size: 16px;
+}
+.setcard-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.act-play {
+  background: var(--accent);
+  color: #04130b;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  flex: none;
+}
+.act-play small { font-size: 10px; }
+.act-del { background: var(--card2); color: var(--muted); border-radius: 8px; padding: 4px 8px; }
+
+.done-card { align-items: center; opacity: 0.75; }
+
+#done-box { margin-top: 18px; }
+#done-box summary {
+  cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 700;
+  padding: 8px 4px; user-select: none;
+}
+#done-list { margin-top: 8px; }
+
+/* Nová žádost flash */
+.gflash { animation: gflash 0.6s ease; }
+@keyframes gflash {
+  0% { box-shadow: inset 0 -160px 120px -120px rgba(84, 224, 123, 0.35); }
+  100% { box-shadow: inset 0 -160px 120px -120px rgba(84, 224, 123, 0); }
+}
+
+/* ---------- Uzavřeno banner ---------- */
+.banner-warn {
+  background: rgba(255, 196, 77, 0.12);
+  border: 1px solid rgba(255, 196, 77, 0.45);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ---------- Modaly (QR, statistiky) ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background: rgba(5, 6, 14, 0.72);
+  backdrop-filter: blur(6px);
+  padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal-box {
+  position: relative;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 26px 22px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 88vh; overflow: auto;
+}
+.modal-box h2 { font-size: 17px; margin-bottom: 14px; }
+.modal-close {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--card2); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 8px;
+  width: 30px; height: 30px; cursor: pointer; font-size: 14px;
+}
+.qr-link {
+  word-break: break-all; font-size: 12px; color: var(--muted);
+  background: var(--card); border: 1px solid var(--border);
+  padding: 9px 12px; border-radius: 10px; margin: 12px 0;
+}
+.qr-local { margin: -6px 0 0; font-size: 10px; color: var(--muted); opacity: 0.7; word-break: break-all; }
+#qr-img { width: 100%; max-width: 320px; height: auto; border-radius: 12px; background: #fff; margin: 0 auto; display: block; }
+
+/* ---------- Statistiky ---------- */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.stat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 8px; text-align: center;
+}
+.stat b { display: block; font-size: 26px; color: var(--ok); }
+.stat span { font-size: 12px; color: var(--muted); }
+.stats-title { font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 18px 0 8px; }
+.top-list { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.top-list li { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.top-list span { color: var(--ok); font-weight: 800; }
+.top-list em { margin-left: auto; color: var(--muted); font-style: normal; }
+.hist-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ban-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.ban-row .ban-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ban-row .ban-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ban-row .btn { margin: 0; width: auto; }
+.hist-chips span { font-size: 13px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; }
+.hist-list { margin-top: 8px; }
+.hist-row { font-size: 13px; }
+.hist-row .hist-day { color: var(--accent); font-weight: 800; min-width: 8.5ch; }
+.hist-row em { margin-left: auto; color: var(--muted); font-style: normal; font-size: 12px; }
+
+/* ---------- Open toggle ---------- */
+.open-pill {
+  font-size: 12px; font-weight: 800; cursor: pointer;
+  background: var(--ok-dim); border: 1px solid var(--ok);
+  color: var(--ok); padding: 5px 12px; border-radius: 999px;
+  font-family: inherit; white-space: nowrap;
+}
+.open-pill.closed { background: var(--danger-dim); border-color: var(--danger); color: var(--danger); }
+
+/* ---------- Hlasy ---------- */
+.votes { display: flex; gap: 8px; margin-top: 6px; }
+.votes .v-up { color: var(--ok); font-size: 13px; font-weight: 700; }
+.votes .v-down { color: var(--danger); font-size: 13px; font-weight: 700; }
+
+/* ---------- Fronta parketu (host) ---------- */
+.floor-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.floor-card.mine { border-color: rgba(34, 211, 238, 0.5); }
+.floor-main { flex: 1; min-width: 0; }
+.floor-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.mine-chip {
+  font-size: 11px; font-weight: 800; color: #0b0c17;
+  background: #22d3ee; border-radius: 999px; padding: 2px 9px;
+}
+.chip-live { font-size: 11px; font-weight: 800; color: var(--ok); background: var(--ok-dim); border-radius: 999px; padding: 2px 9px; }
+.vote-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.vote {
+  border: 1px solid var(--border); background: var(--card2);
+  color: var(--muted); border-radius: 10px;
+  font-size: 14px; padding: 7px 12px; cursor: pointer;
+  display: flex; align-items: center; gap: 5px; font-family: inherit; font-weight: 700;
+}
+.vote.on.up { background: var(--ok-dim); border-color: var(--ok); color: var(--ok); }
+.vote.on.down { background: var(--danger-dim); border-color: var(--danger); color: var(--danger); }
+.vote b { font-size: 13px; }
+
+.st-playing { background: var(--ok-dim); color: var(--ok); }
+
+/* ---------- Setlist: Δ BPM + „hrát/odehráno" ---------- */
+.setcard-meta { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.bpm-diff { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; white-space: nowrap; }
+.bpm-diff.warn { color: var(--danger); border-color: var(--danger); }
+.setcard-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.act-now {
+  background: #d33d69; color: #fff;
+  border-radius: 10px; font-size: 12px; padding: 6px 12px; flex: none;
+}
+.act-led { background: var(--ok); color: #06110b; border-radius: 10px; font-size: 12px; padding: 6px 12px; flex: none; opacity: 0.55; }
+.act-played {
+  background: var(--bg2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  font-size: 12px; padding: 6px 12px; flex: none;
+}
+.setcard.nowplaying {
+  border-color: var(--ok);
+  box-shadow: 0 0 0 1px var(--ok) inset;
+  background: linear-gradient(135deg, rgba(84,224,123,0.10), var(--card));
+}
+.play-no { background: var(--card2); color: var(--muted); }
+.setcard.nowplaying .play-no { background: var(--ok); color: #06110b; }
+
+.st-playing { background: var(--ok-dim); color: var(--ok); }
+
+.banned-label { color: var(--danger); font-weight: 800; }
+#banned-text { display: block; white-space: normal; word-break: break-word; }
+
+/* =========================================================
+   PROFIL + ODZNAKY + NOVÉ PRVKY (host)
+   ========================================================= */
+.profile-chip {
+  display: inline-block;
+  background: var(--card2); border: 1px dashed var(--accent);
+  color: #ff8fae; padding: 7px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 12px;
+  font-family: inherit;
+}
+.announce-banner {
+  background: linear-gradient(90deg, rgba(211,61,105,0.18), rgba(124,58,237,0.14));
+  border: 1px solid rgba(211,61,105,0.45);
+  color: #ffd2e0; border-radius: 12px;
+  padding: 12px 16px; margin-bottom: 14px;
+  font-size: 14px; line-height: 1.4;
+}
+.banner-warn.offenses { border-color: rgba(219,20,44,0.5); background: var(--danger-dim); color: #ffb3bd; }
+
+.req-msg { font-size: 12px; color: var(--warn); margin-top: 5px; }
+.nick-chip {
+  font-size: 11px; font-weight: 800; color: #8be9fd;
+  background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.35);
+  border-radius: 999px; padding: 2px 9px;
+}
+.msg-chip { font-size: 11px; font-weight: 700; color: var(--warn); }
+
+.status-head { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.stat-chip {
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  background: var(--card); border: 1px solid var(--border);
+  padding: 5px 12px; border-radius: 999px;
+}
+.stat-chip.badge {
+  color: #1a0800; background: linear-gradient(135deg, #ffd54f, #ffb300);
+  border-color: #ffd54f;
+}
+
+/* 🔥 tlačítko pálit parket */
+.fire-btn {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; margin: 6px 0 18px;
+  background: linear-gradient(135deg, rgba(255,130,40,0.16), rgba(219,20,44,0.10));
+  border: 1.5px solid rgba(255,150,60,0.55);
+  border-radius: 16px; padding: 14px 16px;
+  color: var(--text); cursor: pointer; font-family: inherit; text-align: left;
+  transition: transform 0.06s;
+}
+.fire-btn:active { transform: scale(0.97); }
+.fire-btn:disabled { opacity: 0.6; }
+.fire-btn .fire-icon { font-size: 30px; }
+.fire-btn b { display: block; font-size: 16px; }
+.fire-btn small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.fire-btn.pop { animation: firepop 0.45s ease; }
+@keyframes firepop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,150,60,0.7); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(255,150,60,0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,150,60,0); }
+}
+
+/* Velký ohňový výbuch po 🔥 Pálit parket */
+.fire-burst {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden;
+}
+.fire-burst .flame {
+  position: absolute; bottom: 120px;
+  font-size: 30px; opacity: 0;
+  transform: translateY(0) scale(0.5);
+  animation: flameup 1.4s ease-out forwards;
+}
+@keyframes flameup {
+  0% { opacity: 0; transform: translateY(0) scale(0.5); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-72vh) scale(1.25) rotate(14deg); }
+}
+
+/* toast (rychlé hlášky) */
+.toast {
+  position: fixed; left: 16px; right: 16px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 100;
+  background: #21212a; border: 1px solid var(--accent); color: var(--text);
+  border-radius: 12px; padding: 12px 16px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.55);
+  opacity: 0; transform: translateY(10px); transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: none; }
+
+.icon-btn.unsupported { opacity: 0.5; filter: grayscale(0.7); }
+
+/* ban obrazovka */
+.banned-box { text-align: center; border-color: var(--danger); }
+.banned-box h2 { color: var(--danger); font-size: 20px; }
+
+/* =========================================================
+   SOUTĚŽ SKLADBA VEČERA
+   ========================================================= */
+.contest-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.contest-row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; text-align: left;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  color: var(--text); font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: border-color 0.12s;
+}
+.contest-row:active { transform: scale(0.98); }
+.contest-row:hover { border-color: var(--accent); }
+.contest-row.static { cursor: default; }
+.contest-row.voted { border-color: var(--ok); opacity: 0.85; }
+.contest-no {
+  flex: none; min-width: 34px; height: 34px;
+  display: grid; place-items: center;
+  background: var(--accent-dim); color: var(--accent);
+  border-radius: 10px; font-size: 16px; font-weight: 800;
+}
+.contest-title { flex: 1; }
+.contest-check { font-size: 12px; color: var(--ok); white-space: nowrap; }
+.contest-winner {
+  text-align: center;
+  background: linear-gradient(135deg, rgba(255,213,79,0.14), var(--card));
+  border: 1px solid rgba(255,213,79,0.45);
+  border-radius: 16px; padding: 20px 16px; margin-bottom: 12px;
+}
+.cw-label { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warn); font-weight: 800; }
+.cw-title { font-size: 22px; font-weight: 900; margin: 8px 0 4px; }
+.cw-nick { font-size: 13px; color: var(--muted); }
+.cw-votes { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 800; color: var(--warn); background: rgba(255,213,79,0.12); border: 1px solid rgba(255,213,79,0.4); padding: 4px 14px; border-radius: 999px; }
+.btn-danger { width: 100%; background: var(--danger); color: #fff; }
+.btn-danger-forget { margin-top: 12px; width: 100%; background: var(--card); color: var(--danger); border: 1px solid rgba(var(--danger-rgb, 229,57,53), 0.5); }
+.muted.tiny { font-size: 11px; margin-top: 10px; }
+
+/* =========================================================
+   DJ NOVÉ PRVKY
+   ========================================================= */
+.fire-pill {
+  font-size: 13px; font-weight: 800; color: var(--warn);
+  background: var(--card); border: 1px solid rgba(255,196,77,0.4);
+  padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+}
+.fire-pill.pop { animation: firepop 0.4s ease; }
+.icon-btn.on { background: var(--ok-dim); color: var(--ok); border-color: var(--ok); }
+.ban-btn {
+  background: var(--danger-dim); color: var(--danger);
+  border: 1px solid rgba(219,20,44,0.4); border-radius: 8px;
+  font-size: 13px; padding: 3px 7px; cursor: pointer; margin-left: auto;
+}
+.dj-nick { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+/* =========================================================
+   TÉMATA + PREMIUM PRO HOSTA
+   ========================================================= */
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+.theme-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--card2); border: 1.5px solid var(--border); border-radius: 12px;
+  cursor: pointer; color: var(--text); font-size: 14px; font-weight: 600; text-align: left;
+}
+.theme-item:hover { border-color: var(--accent); }
+.theme-item.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.theme-dot {
+  width: 26px; height: 26px; border-radius: 50%; flex: none;
+  border: 2px solid rgba(255,255,255,0.18);
+  box-shadow: 0 0 14px currentColor;
+}
+.theme-custom { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.theme-custom input[type="color"] {
+  width: 52px; height: 40px; border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--card2); cursor: pointer; padding: 2px;
+}
+
+/* Konfeti – oslava přijetí skladby (host) */
+.confetti { position: fixed; top: -10px; left: 50%; pointer-events: none; z-index: 999; }
+.confetti i {
+  position: absolute; width: 9px; height: 14px; top: 0;
+  border-radius: 2px; animation: confall 1.6s ease-out forwards;
+}
+@keyframes confall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(var(--rot, 720deg)); opacity: 0.2; }
+}
+.celebrate-pulse { animation: celebr 0.5s ease; }
+@keyframes celebr {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+/* Hero chip – premíový výpis eventu pro hosta */
+.event-chip.hero {
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(135deg, var(--accent-dim), rgba(255,255,255,0.02));
+  border: 1.5px solid var(--accent); border-radius: 16px;
+  padding: 14px 16px; margin: 4px 0 14px;
+}
+.event-chip.hero .hero-badge {
+  width: 44px; height: 44px; border-radius: 13px; flex: none;
+  display: grid; place-items: center; font-size: 20px;
+  background: linear-gradient(135deg, var(--accent), #00000040);
+  color: #fff;
+}
+.event-chip.hero b { font-size: 16px; display: block; }
+.event-chip.hero .sub { font-size: 13px; }
+
+/* =========================================================
+   EQUALIZER – animace právě hrající skladby
+   ========================================================= */
+.eq {
+  display: inline-flex; align-items: flex-end; gap: 2px;
+  height: 12px; margin-right: 6px; vertical-align: middle;
+}
+.eq i {
+  width: 3px; border-radius: 2px; height: 30%;
+  background: var(--accent); opacity: 0.85;
+}
+.eq i:nth-child(1) { height: 45%; }
+.eq i:nth-child(2) { height: 80%; }
+.eq i:nth-child(3) { height: 60%; }
+.eq i:nth-child(4) { height: 100%; }
+.eq-now i { background: var(--ok); }
+.st-playing .eq i { background: var(--ok); }
+.setcard.nowplaying .eq { margin-right: 8px; }
+
+/* Celá karta právě hrající skladby: equalizér čtverečků dole – vysoké a nesymetrické výšky */
+.setcard.nowplaying,
+.req-card.nowplaying {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--ok);
+  box-shadow: 0 0 0 1px var(--ok) inset;
+  background: linear-gradient(135deg, rgba(84,224,123,0.10), var(--card));
+  padding-bottom: 46px;
+}
+.eqwave {
+  position: absolute; left: 6px; right: 6px; bottom: 6px;
+  height: 36px;
+  display: flex; align-items: flex-end; gap: 3px;
+  pointer-events: none;
+}
+.eqwave i {
+  flex: 1; min-width: 2px; height: 10%;
+  background: linear-gradient(180deg, #b7ffd2, var(--ok));
+  border-radius: 2px 2px 0 0;
+  transition: height 0.16s ease-out;
+}
+
+/* =========================================================
+   HOST: skener QR kódu
+   ========================================================= */
+.qr-or {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--muted); font-size: 12px; margin: 2px 0 12px;
+}
+.qr-or::before, .qr-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+#scan-qr { width: 100%; justify-content: center; gap: 8px; }
+.scanner-wrap {
+  position: relative; border-radius: 16px; overflow: hidden;
+  border: 1.5px solid var(--accent); margin: 4px 0 12px;
+  background: #000;
+}
+#qr-video { width: 100%; max-width: 340px; aspect-ratio: 1 / 1; object-fit: cover; display: block; margin: 0 auto; }
+.scanner-wrap::after {
+  content: ''; position: absolute; left: 12%; right: 12%; top: 0;
+  height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: scanline 2s linear infinite;
+}
+@keyframes scanline {
+  0% { transform: translateY(8%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(28em); opacity: 0; }
+}
+.scanner-wrap .muted { position: relative; text-align: center; padding: 8px; margin: 0; }
+
+/* =========================================================
+   HOST: vlastní téma (přes DJovo)
+   ========================================================= */
+.theme-pop {
+  position: fixed; top: calc(78px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 30;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  min-width: 220px; max-width: calc(100vw - 24px); max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+.theme-pop-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.theme-pop .theme-dot { width: 30px; height: 30px; }
+.theme-pop .theme-dot.active { box-shadow: 0 0 0 2px var(--bg2), 0 0 0 4px var(--accent); }
+.theme-pop .btn { width: 100%; }
+
+/* =========================================================
+   MOBILNÍ ÚPRAVY
+   ========================================================= */
+@media (max-width: 820px) {
+  .dj-top { flex-wrap: wrap; padding: 10px 12px calc(10px + env(safe-area-inset-top)); gap: 6px; }
+  .dj-top h1 { font-size: 15px; max-width: 58vw; }
+  .dj-top-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+  .dj-top-right .icon-btn { padding: 5px 6px; }
+  .dj-sub { flex-wrap: wrap; row-gap: 6px; }
+  .wrap { padding: 14px 12px 90px; }
+  .logo-row { flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .logo-row h1 { font-size: 18px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .setcard { align-items: flex-start; gap: 8px; }
+  .setcard-btns { flex-direction: row; flex-wrap: wrap; }
+  .card-list { gap: 8px; }
+  .req-card { padding: 10px 12px; }
+}
+
+/* Jemné vizuální doladění */
+.req-card { transition: border-color 0.15s, box-shadow 0.15s; }
+.req-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel-title { letter-spacing: 0.08em; }
+.ban-words { color: var(--warn); }
+.ban-words-label { font-weight: 700; text-transform: uppercase; font-size: 0.7em; letter-spacing: 0.05em; opacity: 0.75; }
+
+/* Smartphone: dotekové plochy + skener na plnou šířku */
+@media (max-width: 820px) {
+  .icon-btn { min-height: 40px; min-width: 40px; }
+  .btn { min-height: 46px; }
+  .btn-big { min-height: 50px; font-size: 15px; }
+  .dj-top-right .icon-btn { min-width: auto; padding: 6px 7px; }
+  #scan-qr { min-height: 50px; font-size: 15px; }
+  .fire-btn { padding: 16px; }
+  .event-chip.hero { padding: 12px 14px; }
+  #qr-video { max-width: 100%; }
+}

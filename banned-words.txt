@@ -1,0 +1,66 @@
+# Zákazová slova – vulgarismy, rasismus apod.
+# Aplikace je rozpozná v názvech skladeb, interpretech, přezdívkách i vzkazech.
+# Po 3 prohřešcích je host automaticky vyhozen z eventu (DJ ho může banovat i ručně).
+# Jedno slovo/řádek, řádek začínající # je komentář. Změny platí po restartu serveru.
+
+# čeština / slovenština
+debil
+kretén
+kokot
+kurva
+píča
+píčovina
+čurák
+zmrd
+kunda
+mrd
+hovna
+hovno
+prdel
+srat
+posranej
+zasranej
+poser
+vyser
+šukat
+ošukat
+mrdat
+ojebat
+buzerant
+zvrhlík
+hovado
+cigoš
+cikán
+negr
+negro
+čubka
+vyliž si
+do prdele
+vykurvid
+
+# angličtina
+fuck
+fucking
+shit
+shitty
+cunt
+bastard
+bitch
+asshole
+dickhead
+pussy
+nigger
+nigga
+faggot
+whore
+slut
+retard
+motherfucker
+douchebag
+wanker
+bullshit
+jackass
+dumbass
+cock
+prick
+twat

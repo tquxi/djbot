@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c17">
+  <title>Club D123 · TV obrazovka</title>
+  <link rel="stylesheet" href="/style.css?v=13">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .tv-body { display: flex; flex-direction: column; height: 100vh; }
+    .tv-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 28px;
+      border-bottom: 2px solid var(--border);
+      background: rgba(11,12,23,0.6);
+    }
+    .tv-top h1 { font-size: 22px; margin: 0; }
+    .tv-top .muted { margin: 0; }
+    .tv-now-wrap { flex: 1; display: grid; place-items: center; padding: 12px 28px; }
+    .tv-now { text-align: center; }
+    .tv-now .label { font-size: 18px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+    .tv-now .title { font-size: clamp(34px, 7vw, 84px); font-weight: 900; margin: 8px 0 4px; line-height: 1.05; }
+    .tv-now .artist { font-size: clamp(22px, 4vw, 44px); color: var(--muted); }
+    .tv-now .bpm-big { display: inline-block; margin-top: 14px; font-size: clamp(20px, 3vw, 34px); font-weight: 800; color: var(--warn); background: rgba(255,196,77,0.1); border: 1px solid rgba(255,196,77,0.3); padding: 6px 22px; border-radius: 999px; }
+    .tv-now.hold { opacity: 0.35; }
+    .tv-announce {
+      padding: 10px 28px;
+      font-size: clamp(18px, 3vw, 30px); font-weight: 800;
+      color: var(--warn); background: rgba(255,196,77,0.10);
+      border-bottom: 1px solid rgba(255,196,77,0.35);
+      text-align: center;
+    }
+    .tv-contest {
+      padding: 10px 28px;
+      font-size: clamp(16px, 2.6vw, 26px); font-weight: 800;
+      color: var(--accent); background: rgba(211,61,105,0.10);
+      border-bottom: 1px solid rgba(211,61,105,0.35);
+      text-align: center;
+    }
+    .tv-pill.fire {
+      font-size: 18px; font-weight: 800; color: var(--warn);
+      background: rgba(255,196,77,0.1); border: 1px solid rgba(255,196,77,0.4);
+      padding: 4px 14px; border-radius: 999px;
+    }
+    .tv-now-nick {
+      margin-top: 12px; font-size: clamp(16px, 2.4vw, 26px); font-weight: 700;
+      color: var(--accent);
+    }
+    .tv-now-nick .msg { color: var(--warn); margin-left: 10px; }
+    .tv-nick { color: var(--accent); font-weight: 700; font-size: 0.72em; }
+    .tv-queue-wrap { padding: 8px 28px 28px; }
+    .tv-queue-title { font-size: 16px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .tv-queue { display: grid; gap: 8px; }
+    .tv-row {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 18px;
+      font-size: clamp(18px, 2.6vw, 30px); font-weight: 700;
+    }
+    .tv-row .no { color: var(--accent); font-varies: tabular-nums; min-width: 2ch; }
+    .tv-row .meta { color: var(--muted); font-weight: 600; font-size: 0.72em; margin-left: auto; white-space: nowrap; }
+    .tv-row.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    @media (max-width: 700px) { .tv-row { font-size: 18px; padding: 10px 12px; } .tv-now .title { font-size: 30px; } }
+  </style>
+</head>
+<body class="tv-body">
+  <div class="tv-top">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="logo logo-d123" style="width:40px;height:40px;border-radius:11px;font-size:13px;">D123</div>
+      <h1 id="tv-name">DJ</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span class="tv-pill fire" id="tv-fire" hidden>🔥 0</span>
+      <span class="muted" id="tv-hostcount">👥 0</span>
+      <button class="icon-btn" id="lang-toggle" title=""></button>
+    </div>
+  </div>
+
+  <div id="tv-announce" class="tv-announce" hidden></div>
+  <div id="tv-contest" class="tv-contest" hidden></div>
+
+  <div class="tv-now-wrap">
+    <div class="tv-now hold" id="tv-now">
+      <div class="label" data-i18n="now_playing">Teď hraje</div>
+      <div class="title" id="tv-title">—</div>
+      <div class="artist" id="tv-artist"></div>
+      <div class="tv-now-nick" id="tv-nick" hidden></div>
+      <div class="bpm-big" id="tv-bpm" hidden></div>
+    </div>
+  </div>
+
+  <div class="tv-queue-wrap">
+    <div class="tv-queue-title" data-i18n="tv_up_next">Na řadě</div>
+    <div class="tv-queue" id="tv-queue"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js?v=13"></script>
+  <script src="/tv.js?v=13"></script>
+</body>
+</html>

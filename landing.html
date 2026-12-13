@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="D123">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <title>Club D123 · skladby pro DJe</title>
+  <link rel="stylesheet" href="/style.css?v=13">
+  <style>
+    .landing { text-align: center; padding-top: 8vh; }
+    .landing .logo { width: 64px; height: 64px; font-size: 22px; margin: 0 auto 14px; border-radius: 16px; }
+    .landing h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .landing p.tag { color: var(--muted); margin: 0 0 34px; }
+    .landing-grid { display: grid; gap: 16px; max-width: 420px; margin: 0 auto; }
+    .land-card {
+      display: block;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 26px 20px;
+      text-decoration: none; color: var(--text);
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .land-card:active { transform: scale(0.98); }
+    .land-card .icon { font-size: 30px; display: block; margin-bottom: 10px; }
+    .land-card h2 { font-size: 19px; margin: 0 0 4px; }
+    .land-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .land-card.host-card { border-color: rgba(211, 61, 105, 0.55); }
+    .land-card.dj-card { border-color: rgba(84, 224, 123, 0.45); }
+    .hint { margin-top: 30px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <button class="icon-btn lang-toggle-fixed" id="lang-toggle" title=""></button>
+  <main class="wrap landing">
+    <div class="logo logo-d123">D123</div>
+    <h1 data-i18n="landing_d123">Club D123</h1>
+    <p class="tag" data-i18n="enter_18">Vstup od 18 let · pošli si skladbu DJovi přímo z mobilu.</p>
+
+    <div class="landing-grid">
+      <a class="land-card host-card" href="/host">
+        <span class="icon">🎤</span>
+        <h2 data-i18n="i_am_host">Jsem host</h2>
+        <p data-i18n="host_desc">Chci poslat žádost o skladbu a sledovat její stav.</p>
+      </a>
+      <a class="land-card dj-card" href="/dj">
+        <span class="icon">🎧</span>
+        <h2 data-i18n="i_am_dj">Jsem DJ</h2>
+        <p data-i18n="dj_desc">Schvalování žádostí, BPM a setlist.</p>
+      </a>
+    </div>
+
+    <p class="hint" data-i18n="landing_hint">Pro připojení hostů sdílej odkaz z DJ obrazovky.</p>
+    <p class="hint"><a href="/tv" style="color: var(--muted)" data-i18n="tv_link">📺 TV obrazovka pro displej v podniku</a></p>
+    <p class="hint"><a href="/info" style="color: var(--accent)">Ochrana osobních údajů</a></p>
+    <p class="hint" style="opacity:.6">Club D123 · Šumperk · <a href="https://www.facebook.com/D123.Sumperk" target="_blank" rel="noopener" style="color: var(--muted)">facebook.com/D123.Sumperk</a></p>
+  </main>
+  <script src="/common.js?v=13"></script>
+</body>
+</html>

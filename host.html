@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c17">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="D123">
+  <title>Club D123 · skladby pro DJe</title>
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/style.css?v=14">
+</head>
+<body class="host-body">
+  <main class="wrap">
+
+    <header class="logo-row">
+      <div class="logo logo-d123">D123</div>
+      <h1 data-i18n="host_title">Club D123 · skladby pro DJe</h1>
+      <button class="icon-btn lang-toggle" id="lang-toggle" title=""></button>
+      <button class="icon-btn host-theme-btn" id="host-theme-btn" type="button" data-i18n-title="theme_btn_title">🎨</button>
+    </header>
+
+    <div id="host-theme-pop" class="theme-pop" hidden>
+      <div class="theme-pop-row" id="host-theme-row"></div>
+      <button class="btn btn-ghost" id="host-theme-reset" type="button" data-i18n="theme_reset">Vrátit Club D123</button>
+    </div>
+
+    <div id="announce-banner" class="announce-banner" hidden></div>
+    <div id="closed-banner" class="banner-warn" hidden data-i18n="closed_banner">🎧 DJ má momentálně uzavřeno. Skladby půjdou posílat, jakmile otevře.</div>
+    <div id="offenses-warn" class="banner-warn offenses" hidden></div>
+
+    <!-- 1. Připojení k eventu -->
+    <section id="screen-join" class="screen">
+      <p class="muted" data-i18n="join_head">Máš kód eventu od DJe? Zadej ho a představ se.</p>
+      <form id="join-form" autocomplete="off">
+        <label class="field">
+          <span data-i18n="nick_label_req">Tvoje přezdívka *</span>
+          <input id="join-nick" type="text" maxlength="20" required data-i18n-ph="nick_place" placeholder="např. Marek" autocomplete="nickname">
+        </label>
+        <label class="field">
+          <span data-i18n="code_label">Kód eventu</span>
+          <input id="join-code" class="code-input" maxlength="4" autocomplete="off" spellcheck="false"
+                 data-i18n-ph="code_place" placeholder="KÓD · např. 7F2K" inputmode="text" data-i18n-title="code_label">
+        </label>
+        <div class="qr-or"><span data-i18n="qr_or">nebo naskenuj QR kód od DJe</span></div>
+        <button type="button" class="btn btn-ghost" id="scan-qr" hidden><span class="ic">📷</span> <span class="lbl" data-i18n="qr_scan_btn">Naskenovat QR kód</span></button>
+        <div id="scanner-wrap" class="scanner-wrap" hidden>
+          <video id="qr-video" playsinline muted></video>
+          <p class="muted small" data-i18n="qr_scan_hint">Namiř foťák na QR kód z DJ obrazovky. Kód se vyplní sám.</p>
+        </div>
+        <button class="btn btn-primary btn-big" type="submit" data-i18n="join_btn">Připojit se</button>
+      </form>
+      <div id="join-err" class="err" hidden></div>
+    </section>
+
+    <!-- 2. Formulář žádosti -->
+    <section id="screen-request" class="screen" hidden>
+      <div class="event-chip" id="event-chip" hidden></div>
+      <button class="profile-chip" id="profile-chip" type="button" hidden></button>
+      <p class="muted" data-i18n="req_head">Co bys chtěl slyšet? DJ to uvidí hned.</p>
+      <form id="request-form" autocomplete="off">
+        <label class="field">
+          <span data-i18n="title_label">Název skladby *</span>
+          <input id="req-title" type="text" data-i18n-ph="title_place" placeholder="např. Sandstorm" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-i18n="artist_label">Interpret</span>
+          <input id="req-artist" type="text" data-i18n-ph="artist_place" placeholder="např. Darude" autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-i18n="msg_label">Co bys DJovi vzkázal? <em>(nepovinné)</em></span>
+          <input id="req-msg" type="text" maxlength="60" data-i18n-ph="msg_place" placeholder="např. „Přítelkyni k narozeninám!" autocomplete="off">
+        </label>
+        <button class="btn btn-primary btn-big" type="submit" id="req-submit">
+          <span class="btn-label" data-i18n="send_btn">Poslat DJovi</span>
+        </button>
+      </form>
+      <div id="req-err" class="err" hidden></div>
+      <p class="muted small" id="req-hint"></p>
+      <p class="muted tiny"><span data-i18n="privacy_note">Odesláním žádosti souhlasíš se zpracováním přezdívky a vzkazů —</span> <a href="/info" style="color:var(--accent)" data-i18n="privacy_link">ochrana osobních údajů</a>.</p>
+    </section>
+
+    <!-- 3. Moje žádosti + živý stav -->
+    <section id="screen-status" class="screen" hidden>
+      <div class="event-chip" id="event-chip-2" hidden></div>
+      <div class="status-head" id="badges-box" hidden></div>
+      <button class="fire-btn" id="fire-btn" type="button">
+        <span class="fire-icon">🔥</span>
+        <span>
+          <b data-i18n="fire_title">Vyhypepovat píseň</b>
+          <small id="fire-hint" data-i18n="fire_idle">Nadchni tanečníky pro zrovna hrající song.</small>
+        </span>
+      </button>
+      <h2 class="section-title" data-i18n="my_requests">Moje žádosti</h2>
+      <div id="my-requests" class="my-requests"></div>
+      <button class="btn btn-ghost" id="add-more" type="button"><span data-i18n="add_more">+ Přidat další skladbu</span></button>
+      <button class="btn btn-danger-forget" id="forget-btn" type="button"><span data-i18n="forget_btn">🗑 Smazat moje data</span></button>
+    </section>
+
+    <!-- Soutěž Skladba večera -->
+    <section id="contest-section" hidden>
+      <h2 class="section-title contest-title" data-i18n="contest_title">🏆 Skladba večera</h2>
+      <div id="contest-body"></div>
+    </section>
+
+    <!-- Fronta parketu – hlasování -->
+    <section id="floor-section" hidden>
+      <h2 class="section-title" data-i18n="floor_title">Fronta · hlasuj 🌟</h2>
+      <div id="floor-list" class="my-requests"></div>
+      <p class="muted small" data-i18n="floor_hint">Skladba s nejvíce 👍 má největší šanci zahrát DJ.</p>
+    </section>
+
+    <!-- Vyhození -->
+    <div class="modal" id="banned-modal" hidden>
+      <div class="modal-box banned-box">
+        <h2 data-i18n="banned_head">🚫 S tebou je konec</h2>
+        <p id="banned-text" data-i18n="banned_text">Tvůj přístup k akci byl zakázán.</p>
+        <p class="muted small" data-i18n="banned_help">Pokud myslíš, že jde o omyl, najdi DJe osobně u pultu.</p>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span id="conn-state" class="dot"></span>
+      <span id="conn-text" data-i18n="connecting">Připojování…</span>
+    </footer>
+
+    <div id="fire-burst" class="fire-burst" hidden></div>
+  </main>
+
+  <script src="/vendor/jsqr.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js?v=14"></script>
+  <script src="/host.js?v=14"></script>
+</body>
+</html>
