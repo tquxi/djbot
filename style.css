@@ -843,3 +843,27 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .drag-handle:hover { color: var(--accent); }
 .setcard.dragging { opacity:.92; border-color:var(--accent); box-shadow:0 8px 30px rgba(0,0,0,.55), 0 0 0 2px var(--accent); transform:scale(1.015); position:relative; z-index:5; }
 body.is-dragging, body.is-dragging * { cursor:grabbing !important; user-select:none; -webkit-user-select:none; }
+
+/* Našeptávač interpretů */
+.ac-field { position: relative; }
+.ac-list { position: absolute; left: 0; right: 0; top: calc(100% - 2px); z-index: 30; margin: 0; padding: 4px; list-style: none;
+  background: var(--card); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.ac-list li { padding: 11px 12px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+.ac-list li:hover, .ac-list li:active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* Teď hraje / další */
+.now-bar { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); display: grid; gap: 6px; }
+.now-row { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.now-tag { flex: 0 0 auto; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; min-width: 62px; }
+.now-song { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-row.live .now-tag { color: var(--accent); opacity: 1; }
+.now-row.live .now-song { font-size: 17px; }
+.push-btn { width: 100%; margin: 8px 0 14px; }
+.push-btn.on { opacity: .8; }
+.icon-btn.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#rules-blocked { width: 100%; box-sizing: border-box; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font: inherit; resize: vertical; }
+#rules-limit { width: 100%; box-sizing: border-box; }
+
+/* DJ hlavička: tlačítka se zalomí, ať se nepřekrývají s názvem akce */
+.dj-top { flex-wrap: wrap; row-gap: 8px; }
+.dj-top-left { flex: 0 1 auto; }
+.dj-top-right { flex: 1 1 360px; flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }

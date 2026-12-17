@@ -35,6 +35,9 @@
       <button class="icon-btn" id="btn-qr" data-i18n-title="qr_btn_title"><span class="ic">▣</span><span class="lbl" data-i18n="lbl_qr">QR kód</span></button>
       <button class="icon-btn" id="btn-bans" data-i18n-title="bans_btn_title"><span class="ic">⛔</span><span class="lbl" data-i18n="lbl_bans">Bany</span><b class="badge" id="bans-count" hidden>0</b></button>
       <button class="icon-btn" id="btn-stats" data-i18n-title="stat_btn_title"><span class="ic">📊</span><span class="lbl" data-i18n="lbl_stats">Statistiky</span></button>
+      <button class="icon-btn" id="btn-rules" data-i18n-title="rules_btn_title"><span class="ic">📋</span><span class="lbl" data-i18n="lbl_rules">Pravidla</span></button>
+      <button class="icon-btn" id="btn-export" data-i18n-title="export_btn_title"><span class="ic">💾</span><span class="lbl" data-i18n="lbl_export">Export</span></button>
+      <button class="icon-btn" id="btn-push" data-i18n-title="push_btn_hint"><span class="ic">📲</span><span class="lbl" data-i18n="lbl_push">Notif.</span></button>
       <button class="icon-btn" id="btn-theme" data-i18n-title="theme_btn_title"><span class="ic">🎨</span><span class="lbl" data-i18n="lbl_theme">Téma</span></button>
       <button class="icon-btn" id="btn-clear" data-i18n-title="clear_btn_title"><span class="ic">🧹</span><span class="lbl" data-i18n="lbl_clear">Uklidit</span></button>
       <button class="icon-btn" id="btn-logout" data-i18n-title="logout_title"><span class="ic">🚪</span><span class="lbl" data-i18n="lbl_logout">Odhlásit</span></button>
@@ -174,6 +177,36 @@
       <button class="modal-close" type="button" data-close="bans-modal">✕</button>
       <h2 data-i18n="bans_title">🚫 Banovaní hosté</h2>
       <div id="bans-body"></div>
+    </div>
+  </div>
+
+  <!-- Pravidla večera -->
+  <div class="modal" id="rules-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="rules-modal">✕</button>
+      <h2 data-i18n="rules_title">📋 Pravidla večera</h2>
+      <label class="field">
+        <span data-i18n="rules_limit_label">Max. žádostí na hosta za hodinu (0 = bez limitu)</span>
+        <input id="rules-limit" type="number" min="0" max="30" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span data-i18n="rules_blocked_label">Tohle nehraju</span>
+        <textarea id="rules-blocked" rows="6" maxlength="4000" data-i18n-ph="rules_blocked_ph" spellcheck="false"></textarea>
+      </label>
+      <p class="muted small" data-i18n="rules_blocked_hint"></p>
+      <button class="btn btn-primary" id="rules-save" type="button" data-i18n="rules_save">Uložit pravidla</button>
+    </div>
+  </div>
+
+  <!-- Export setlistu -->
+  <div class="modal" id="export-modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="export-modal">✕</button>
+      <h2 data-i18n="export_title">💾 Export setlistu</h2>
+      <p class="muted small" data-i18n="export_hint"></p>
+      <div id="export-count" class="muted"></div>
+      <button class="btn btn-primary" id="export-csv" type="button" data-i18n="export_csv">Stáhnout tabulku</button>
+      <button class="btn btn-ghost" id="export-copy" type="button" data-i18n="export_copy">Zkopírovat seznam</button>
     </div>
   </div>
 

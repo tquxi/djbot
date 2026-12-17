@@ -56,6 +56,8 @@ function pushErrorText(err) {
       ? 'Tento prohlížeč notifikace nepodporuje.'
       : 'Notifikace vyžadují HTTPS. Připoj se přes veřejný odkaz (QR/tunel), na http://LAN to prohlížeč blokuje.';
   }
+  if (err === 'ios-install') return 'iPhone: nejdřív dej Sdílet → Přidat na plochu, otevři D123 z ikony na ploše a zapni oznámení tam.';
+  if (err === 'server') return 'Server oznámení nepřijal. Zkus to za chvíli znovu.';
   if (err === 'vapid') return 'Notifikace: chybí klíč serveru. Restartuj server.';
   if (err === 'NotAllowedError' || err === 'PermissionDeniedError') {
     return 'Oprávnění k notifikacím jsi odepřel. Odemkni je v nastavení prohlížeče (🔒 vedle adresy) a zkus to znovu.';
@@ -116,6 +118,35 @@ async function subscribePush({ code, role, clientId }) {
       });
     }
     return { ok: true, sub };
+  } catch (e) {
+    return { ok: false, error: String((e && e.name) || e) };
+  }
+}
+
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+
+/* Zapne oznámení: povolení → přihlášení k odběru → registrace na serveru. Volat z kliknutí. */
+async function enablePush(socket, role, code) {
+  try {
+    if (isIOS() && !isStandalone()) return { ok: false, error: 'ios-install' };
+    if (!(await pushSupported())) return { ok: false, error: 'unsupported' };
+    if (!(await askNotifPermission())) return { ok: false, error: 'NotAllowedError' };
+    await pwaRegister();
+    const r = await Promise.race([
+      subscribePush({ code, role }),
+      new Promise((res) => setTimeout(() => res({ ok: false, error: 'TimeoutError' }), 8000)),
+    ]);
+    if (!r.ok) return r;
+    return await new Promise((resolve) => {
+      socket.emit('push:subscribe', { code, role, subscription: r.sub.toJSON() }, (ack) => {
+        resolve(ack && ack.ok ? { ok: true } : { ok: false, error: 'server' });
+      });
+    });
   } catch (e) {
     return { ok: false, error: String((e && e.name) || e) };
   }
@@ -283,6 +314,31 @@ const I18N = {
   act_playing: { cs: 'Hraje', en: 'Playing' },
   act_played: { cs: 'Odehráno', en: 'Played' },
   ban_title: { cs: 'Vyhodit hosta z eventu', en: 'Remove guest from event' },
+  lbl_rules: { cs: 'Pravidla', en: 'Rules' },
+  rules_btn_title: { cs: 'Pravidla večera: limit žádostí a seznam „nehraju“', en: 'Rules: request limit and “won’t play” list' },
+  rules_title: { cs: '📋 Pravidla večera', en: '📋 Rules for tonight' },
+  rules_limit_label: { cs: 'Max. žádostí na hosta za hodinu (0 = bez limitu)', en: 'Max requests per guest per hour (0 = no limit)' },
+  rules_blocked_label: { cs: 'Tohle nehraju (jedna položka na řádek – interpret nebo skladba)', en: 'I won’t play (one per line – artist or song)' },
+  rules_blocked_ph: { cs: 'např.\nRytmus\nMacarena', en: 'e.g.\nRytmus\nMacarena' },
+  rules_blocked_hint: { cs: 'Host to uvidí hned při psaní a žádost se ani neodešle.', en: 'Guests see it while typing and the request is not sent.' },
+  rules_save: { cs: 'Uložit pravidla', en: 'Save rules' },
+  rules_saved: { cs: 'Pravidla uložená ✓', en: 'Rules saved ✓' },
+  lbl_export: { cs: 'Export', en: 'Export' },
+  export_btn_title: { cs: 'Export setlistu', en: 'Export setlist' },
+  export_title: { cs: '💾 Export setlistu', en: '💾 Export setlist' },
+  export_hint: { cs: 'Odehrané, hrající i přijaté skladby v pořadí.', en: 'Played, playing and accepted songs in order.' },
+  export_csv: { cs: 'Stáhnout tabulku (CSV, otevře se v Excelu)', en: 'Download table (CSV, opens in Excel)' },
+  export_copy: { cs: 'Zkopírovat seznam jako text', en: 'Copy list as text' },
+  export_empty: { cs: 'Zatím není co exportovat.', en: 'Nothing to export yet.' },
+  export_copied: { cs: 'Seznam zkopírován ✓', en: 'List copied ✓' },
+  export_cols: { cs: 'Pořadí;Stav;Skladba;Interpret;BPM;Host;Žádost v;Odehráno v', en: 'No.;Status;Song;Artist;BPM;Guest;Requested at;Played at' },
+  push_dj_on: { cs: 'Oznámení zapnutá ✓ Nové žádosti ti přijdou i se zavřenou stránkou.', en: 'Notifications on ✓ New requests will reach you even with the page closed.' },
+  now_playing: { cs: 'Teď hraje', en: 'Now playing' },
+  next_up: { cs: 'Další', en: 'Next' },
+  then_up: { cs: 'Potom', en: 'Then' },
+  blocked_warn: { cs: 'DJ tohle dnes nehraje: „{w}“', en: 'The DJ won’t play this tonight: “{w}”' },
+  push_host_btn: { cs: '🔔 Dát mi vědět, až DJ moji píseň pustí', en: '🔔 Tell me when the DJ plays my song' },
+  push_host_on: { cs: '✓ Oznámení zapnutá (klepni pro vypnutí)', en: '✓ Notifications on (tap to turn off)' },
   bans_btn_title: { cs: 'Banovaní hosté (odbanování)', en: 'Banned guests (unban)' },
   bans_title: { cs: '🚫 Banovaní hosté', en: '🚫 Banned guests' },
   bans_empty: { cs: 'Zatím nikdo není banutý.', en: 'Nobody is banned yet.' },
@@ -444,6 +500,8 @@ function srvCsToEn(cs) {
   if (LANG !== 'en') return cs;
   if (!cs) return cs;
   if (cs.startsWith('Zkus to za')) { const m = cs.match(/(\d+)/); return 'Wait ' + (m ? m[1] + ' s' : 'a few seconds') + '.'; }
+  if (cs.startsWith('DJ tohle dnes nehraje')) return 'The DJ won’t play this tonight. Try something else.';
+  if (cs.startsWith('Limit je')) { const m = cs.match(/(\d+)\D+(\d+)/); return 'Limit: ' + (m ? m[1] : '') + ' requests per hour. Try again in ' + (m ? m[2] : '') + ' min.'; }
   if (cs.startsWith('Už máš')) { const m = cs.match(/(\d+)/); return 'You already have ' + (m ? m[1] : '') + ' active requests (max 3 + setlist).'; }
   const map = {
     'Musíš se připojit jako host.': 'You need to join as a guest first.',

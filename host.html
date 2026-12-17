@@ -27,6 +27,7 @@
     </div>
 
     <div id="announce-banner" class="announce-banner" hidden></div>
+    <div id="now-bar" class="now-bar" hidden></div>
     <div id="closed-banner" class="banner-warn" hidden data-i18n="closed_banner">🎧 DJ má momentálně uzavřeno. Skladby půjdou posílat, jakmile otevře.</div>
     <div id="offenses-warn" class="banner-warn offenses" hidden></div>
 
@@ -64,10 +65,12 @@
           <span data-i18n="title_label">Název skladby *</span>
           <input id="req-title" type="text" data-i18n-ph="title_place" placeholder="např. Sandstorm" autocomplete="off">
         </label>
-        <label class="field">
+        <label class="field ac-field">
           <span data-i18n="artist_label">Interpret</span>
-          <input id="req-artist" type="text" data-i18n-ph="artist_place" placeholder="např. Darude" autocomplete="off">
+          <input id="req-artist" type="text" data-i18n-ph="artist_place" placeholder="např. Darude" autocomplete="off" autocapitalize="words" spellcheck="false">
+          <ul id="artist-ac" class="ac-list" role="listbox" hidden></ul>
         </label>
+        <div id="req-warn" class="banner-warn" hidden></div>
         <label class="field">
           <span data-i18n="msg_label">Co bys DJovi vzkázal? <em>(nepovinné)</em></span>
           <input id="req-msg" type="text" maxlength="60" data-i18n-ph="msg_place" placeholder="např. „Přítelkyni k narozeninám!" autocomplete="off">
@@ -92,6 +95,7 @@
           <small id="fire-hint" data-i18n="fire_idle">Nadchni tanečníky pro zrovna hrající song.</small>
         </span>
       </button>
+      <button class="btn btn-ghost push-btn" id="push-btn" type="button" hidden></button>
       <h2 class="section-title" data-i18n="my_requests">Moje žádosti</h2>
       <div id="my-requests" class="my-requests"></div>
       <button class="btn btn-ghost" id="add-more" type="button"><span data-i18n="add_more">+ Přidat další skladbu</span></button>

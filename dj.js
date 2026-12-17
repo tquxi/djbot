@@ -58,6 +58,8 @@
     document.title = state.name + ' · DJ';
     showMain();
     updateHeader();
+    pwaRegister();
+    syncPush();
     if (!silent) history.replaceState(null, '', '/dj?code=' + state.code);
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey)) || {};
@@ -217,6 +219,7 @@
     state.bans = ev.banCount || 0;
     state.fire = ev.fire || 0;
     state.announce = ev.announce || null;
+    state.rules = ev.rules || { limitPerHour: 3, blocked: [] };
     state.contest = ev.contest || null;
     state.requests = {};
     (ev.requests || []).forEach((r) => { state.requests[r.id] = r; });
@@ -239,6 +242,7 @@
   socket.on('event:open', ({ open }) => { state.open = open; render(); });
   socket.on('floorfire', ({ count }) => { state.fire = count; fireBurst(); render(); });
   socket.on('announce', (a) => { state.announce = a; render(); });
+  socket.on('rules', (r) => { state.rules = r; });
   socket.on('contest', (c) => { state.contest = c; if (c && $('#contest-modal').hidden === false) renderContestModal(); render(); });
   socket.on('contest:vote', ({ nick, title }) => {
     const cc = $('#contest-count');
@@ -728,6 +732,92 @@
       }
       return;
     }
+  });
+
+  /* ---------- Pravidla večera ---------- */
+  $('#btn-rules').addEventListener('click', () => {
+    const r = state.rules || { limitPerHour: 3, blocked: [] };
+    $('#rules-limit').value = r.limitPerHour;
+    $('#rules-blocked').value = (r.blocked || []).join('\n');
+    $('#rules-modal').hidden = false;
+  });
+  $('#rules-save').addEventListener('click', () => {
+    const limit = parseInt($('#rules-limit').value, 10);
+    const blocked = $('#rules-blocked').value.split(/\n|;/).map((x) => x.trim()).filter(Boolean);
+    socket.emit('dj:rules', { limitPerHour: Number.isNaN(limit) ? 3 : limit, blocked }, (res) => {
+      if (res && res.ok) {
+        state.rules = res.rules;
+        $('#rules-modal').hidden = true;
+        toast(t('rules_saved'));
+      } else toast('Chyba, zkus to znovu.');
+    });
+  });
+
+  /* ---------- Export setlistu ---------- */
+  function exportRows() {
+    const all = Object.values(state.requests);
+    const played = all.filter((r) => r.status === 'played').sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0));
+    const playing = all.filter((r) => r.status === 'playing');
+    const queued = all.filter((r) => r.status === 'accepted').sort((a, b) => a.queueIndex - b.queueIndex);
+    const label = { played: 'Odehráno', playing: 'Hraje', accepted: 'Ve frontě' };
+    return [...played, ...playing, ...queued].map((r, i) => ({ n: i + 1, st: label[r.status], r }));
+  }
+  function csvCell(v) {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // ochrana proti vzorcům v Excelu (texty píšou hosté)
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  $('#btn-export').addEventListener('click', () => {
+    const n = exportRows().length;
+    $('#export-count').textContent = n ? '🎵 ' + n : t('export_empty');
+    $('#export-csv').disabled = !n; $('#export-copy').disabled = !n;
+    $('#export-modal').hidden = false;
+  });
+  $('#export-csv').addEventListener('click', () => {
+    const head = t('export_cols').split(';').map(csvCell).join(';');
+    const lines = exportRows().map(({ n, st, r }) => [n, st, r.title, r.artist || '', r.bpm || '', r.nick || '',
+      r.requestedAt ? fmtTime(r.requestedAt) : '', r.playedAt ? fmtTime(r.playedAt) : ''].map(csvCell).join(';'));
+    const blob = new Blob(['\uFEFF' + [head, ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'setlist-' + (state.code || 'event') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('#export-copy').addEventListener('click', async () => {
+    const text = exportRows().map(({ n, r }) => n + '. ' + r.title + (r.artist ? ' – ' + r.artist : '')).join('\n');
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch { /* ignore */ }
+      ta.remove();
+    }
+    toast(t('export_copied'));
+  });
+
+  /* ---------- Oznámení o nových žádostech ---------- */
+  function pushOn() {
+    return localStorage.getItem('djPush') === '1' && 'Notification' in window && Notification.permission === 'granted';
+  }
+  function renderPushBtn() { $('#btn-push').classList.toggle('on', pushOn()); }
+  function syncPush() {
+    renderPushBtn();
+    if (pushOn() && state.code) enablePush(socket, 'dj', state.code); // po restartu serveru se odběr obnoví
+  }
+  $('#btn-push').addEventListener('click', async () => {
+    if (pushOn()) {
+      const sub = await currentPushSub();
+      if (sub) { socket.emit('push:unsubscribe', { subscription: sub.toJSON() }); try { await sub.unsubscribe(); } catch { /* ignore */ } }
+      localStorage.setItem('djPush', '0');
+      renderPushBtn();
+      toast(t('push_off'));
+      return;
+    }
+    const r = await enablePush(socket, 'dj', state.code);
+    if (!r.ok) { toast(pushErrorText(r.error)); return; }
+    localStorage.setItem('djPush', '1');
+    renderPushBtn();
+    toast(t('push_dj_on'));
   });
 
   /* ---------- Přetahování karet v setlistu ---------- */

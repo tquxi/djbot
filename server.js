@@ -2,7 +2,7 @@
 (function ensurePublic() {
   const fs0 = require('fs'), path0 = require('path');
   const root = __dirname, pub = path0.join(root, 'public');
-  if (fs0.existsSync(path0.join(pub, 'landing.html'))) return;
+  if (!fs0.existsSync(path0.join(root, 'landing.html'))) return; // správná struktura – není co řešit
   const move = (name, sub) => {
     const from = path0.join(root, name);
     if (!fs0.existsSync(from)) return;
@@ -10,7 +10,7 @@
     fs0.mkdirSync(dir, { recursive: true });
     fs0.copyFileSync(from, path0.join(dir, name));
   };
-  ['landing.html','host.html','dj.html','tv.html','info.html','animations.html','style.css','common.js','host.js','dj.js','tv.js','animations.js','sw.js','manifest.webmanifest'].forEach((n) => move(n, ''));
+  ['landing.html','host.html','dj.html','tv.html','info.html','animations.html','style.css','common.js','host.js','dj.js','tv.js','animations.js','sw.js','manifest.webmanifest','artists.json'].forEach((n) => move(n, ''));
   ['icon-192.png','icon-512.png'].forEach((n) => move(n, 'icons'));
   move('jsqr.js', 'vendor');
 })();
@@ -74,6 +74,11 @@ const PUSH_MAILTO = 'mailto:club@d123.cz';
 let VAPID_PUBLIC = null;
 
 function ensureVapid() {
+  if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+    VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY;
+    webpush.setVapidDetails(PUSH_MAILTO, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+    return;
+  }
   try {
     const k = JSON.parse(fs.readFileSync(VAPID_FILE, 'utf8'));
     if (k && k.publicKey && k.privateKey) {
@@ -138,6 +143,7 @@ function makeEvent(code, name) {
     offWarnings: new Map(), // hostId → seznam nevhodných slov/událostí
     spamHits: new Map(),
     announce: null,
+    rules: { limitPerHour: 3, blocked: [] }, // pravidla DJe: limit žádostí na hosta za hodinu, seznam „nehraju“
     fires: [],
     fireAt: new Map(),
     contest: null,
@@ -271,8 +277,31 @@ function serializeContest(ev) {
   };
 }
 
+function cleanRules(r) {
+  const limit = Number.isFinite(Number(r && r.limitPerHour)) ? Math.max(0, Math.min(30, Math.floor(Number(r.limitPerHour)))) : 3;
+  const seen = new Set();
+  const blocked = [];
+  (Array.isArray(r && r.blocked) ? r.blocked : []).forEach((x) => {
+    const w = sanitize(String(x || ''), 40);
+    const k = normTxt(w);
+    if (w && k && !seen.has(k) && blocked.length < 100) { seen.add(k); blocked.push(w); }
+  });
+  return { limitPerHour: limit, blocked };
+}
+
+/* srovnání textu bez diakritiky a interpunkce (pro seznam „nehraju“) */
+function normTxt(s) {
+  return ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+}
+function blockedHit(ev, title, artist) {
+  const hay = normTxt(artist + ' ' + title);
+  return (ev.rules.blocked || []).find((w) => { const k = normTxt(w); return k.trim() && hay.includes(k); }) || null;
+}
+
 function serializeEvent(ev) {
   return {
+    rules: ev.rules,
     code: ev.code,
     name: ev.name,
     open: ev.open,
@@ -373,6 +402,7 @@ function loadStore() {
         announce: e.announce || null,
         dj: e.dj || null,
         theme: e.theme || null,
+        rules: cleanRules(e.rules),
       });
       (e.requestRows || e.requests || []).forEach((r) => {
         const rq = {
@@ -427,7 +457,7 @@ function saveStore() {
       const data = {
         events: [...events.values()].map((ev) => ({
           code: ev.code, name: ev.name, createdAt: ev.createdAt, seq: ev.seq,
-          open: ev.open, maxHosts: ev.maxHosts, pin: ev.pin, announce: ev.announce, dj: ev.dj, theme: ev.theme,
+          open: ev.open, maxHosts: ev.maxHosts, pin: ev.pin, announce: ev.announce, dj: ev.dj, theme: ev.theme, rules: ev.rules,
           nicks: Object.fromEntries(ev.nicks),
           bans: Object.fromEntries(ev.bans),
           offenses: Object.fromEntries(ev.offenses),
@@ -833,7 +863,8 @@ io.on('connection', (socket) => {
     const mine = [...ev.requests.values()].filter((r) => r.hostId === hostId).map((r) => ser(ev, r));
     const myNick = (ev.nicks.get(hostId) || {}).name || null;
     const offenses = ev.offenses.get(hostId) || 0;
-    ack && ack({ ok: true, me: pub(hostId), event: { code: ev.code, name: ev.name, open: ev.open, announce: ev.announce, theme: ev.theme, fire: floorCount(ev), contest: serializeContest(ev) }, requests: mine, myNick, offenses, nickErr, nickBanned });
+    const floor = [...ev.requests.values()].filter((r) => ['pending', 'accepted', 'playing'].includes(r.status)).map((r) => ser(ev, r));
+    ack && ack({ ok: true, me: pub(hostId), event: { code: ev.code, name: ev.name, open: ev.open, announce: ev.announce, theme: ev.theme, rules: ev.rules, fire: floorCount(ev), contest: serializeContest(ev) }, requests: mine, floor, myNick, offenses, nickErr, nickBanned });
     broadcast(ev, 'hosts:count', { hosts: ev.hosts.size });
   });
 
@@ -934,6 +965,13 @@ io.on('connection', (socket) => {
       return;
     }
 
+    // seznam „tohle nehraju“
+    const blockedWord = blockedHit(ev, title, artist);
+    if (blockedWord) {
+      ack && ack({ ok: false, error: `DJ tohle dnes nehraje: „${blockedWord}“. Zkus něco jiného.` });
+      return;
+    }
+
     // anti-spam
     if (!ev.open) { ack && ack({ ok: false, error: 'DJ má momentálně uzavřeno. Zkus to za pár minut.' }); return; }
     const now = Date.now();
@@ -944,6 +982,18 @@ io.on('connection', (socket) => {
       if (hits >= SPAM_MAX) { ev.spamHits.delete(hostId); addOffense(ev, hostId, 'opakovaný spam'); }
       ack && ack({ ok: false, error: `Zkus to za ${Math.ceil(waitMs / 1000)} s.` });
       return;
+    }
+    // limit žádostí na hosta za hodinu (nastavuje DJ)
+    const limit = ev.rules.limitPerHour;
+    if (limit > 0) {
+      const recent = [...ev.requests.values()]
+        .filter((r) => r.hostId === hostId && now - r.requestedAt < 3600000)
+        .map((r) => r.requestedAt).sort((a, b) => a - b);
+      if (recent.length >= limit) {
+        const mins = Math.max(1, Math.ceil((recent[recent.length - limit] + 3600000 - now) / 60000));
+        ack && ack({ ok: false, error: `Limit je ${limit} žádosti za hodinu. Další můžeš poslat za ${mins} min.` });
+        return;
+      }
     }
     const activeForHost = [...ev.requests.values()]
       .filter((r) => r.hostId === hostId && ['pending', 'accepted', 'playing'].includes(r.status)).length;
@@ -976,6 +1026,7 @@ io.on('connection', (socket) => {
     saveStore();
     recordRequest(ev);
     broadcast(ev, 'request:new', ser(ev, req));
+    notifyRole(ev, 'dj', { title: '🎵 Nová žádost', body: `${req.title}${req.artist ? ' – ' + req.artist : ''}${req.nick ? ' (' + req.nick + ')' : ''}`, url: '/dj', tag: 'newreq-' + ev.code });
     ack && ack({ ok: true, id: req.id, request: ser(ev, req) });
   });
 
@@ -1168,6 +1219,15 @@ io.on('connection', (socket) => {
   });
 
   /* -- DJ hláška hostům -------------------------------------- */
+  socket.on('dj:rules', (data, ack) => {
+    const ev = djGuard();
+    if (!ev) { ack && ack({ ok: false }); return; }
+    ev.rules = cleanRules(data);
+    saveStore();
+    broadcast(ev, 'rules', ev.rules);
+    ack && ack({ ok: true, rules: ev.rules });
+  });
+
   socket.on('dj:announce', ({ text }, ack) => {
     const ev = djGuard();
     if (!ev) { ack && ack({ ok: false }); return; }

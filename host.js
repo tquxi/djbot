@@ -91,11 +91,13 @@
       myOffenses = res.offenses || 0;
       announce = res.event.announce || null;
       contest = res.event.contest || null;
+      rules = res.event.rules || rules;
       fire = res.event.fire || 0;
       if (res.nickBanned) { showBanned(res.nickErr || 'Byl jsi vyhozen.'); return; }
       if (res.nickErr) toast(res.nickErr);
       setClosedBanner(res.event.open !== undefined ? !res.event.open : false);
       renderContest();
+      (res.floor || []).forEach((r) => allRequests.set(r.id, r));
       (res.requests || []).forEach((r) => {
         myRequests.set(r.id, r);
         allRequests.set(r.id, r);
@@ -107,6 +109,8 @@
       $('#floor-section').hidden = false;
       if (history.replaceState) history.replaceState(null, '', '/host?code=' + myCode);
       pwaRegister();
+      renderPushBtn();
+      if (pushIsOn()) enablePush(socket, 'host', myCode); // obnoví odběr po restartu serveru
       showScreen('request');
       renderAnnounce();
       renderOffenses();
@@ -580,6 +584,103 @@
   });
   socket.on('event:open', ({ open }) => setClosedBanner(!open));
 
+  /* ---------- Teď hraje / další ---------- */
+  function renderNow() {
+    const bar = $('#now-bar');
+    if (!bar) return;
+    const act = [...allRequests.values()];
+    const playing = act.find((r) => r.status === 'playing');
+    const next = act.filter((r) => r.status === 'accepted').sort((a, b) => a.queueIndex - b.queueIndex).slice(0, 2);
+    if (!joined || (!playing && !next.length)) { bar.hidden = true; return; }
+    const line = (tag, r, cls) => `<div class="now-row ${cls}"><span class="now-tag">${tag}</span><span class="now-song"><b>${esc(r.title)}</b>${r.artist ? ' · ' + esc(r.artist) : ''}</span></div>`;
+    bar.hidden = false;
+    bar.innerHTML = (playing ? line('▶ ' + t('now_playing'), playing, 'live') : '')
+      + next.map((r, i) => line(i === 0 ? t('next_up') : t('then_up'), r, '')).join('');
+  }
+
+  /* ---------- Pravidla DJe + našeptávač interpretů ---------- */
+  let rules = { limitPerHour: 3, blocked: [] };
+  socket.on('rules', (r) => { rules = r || rules; checkBlocked(); });
+  function normTxt(s) {
+    return ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  }
+  function blockedHit(title, artist) {
+    const hay = normTxt(artist + ' ' + title);
+    return (rules.blocked || []).find((w) => { const k = normTxt(w); return k.trim() && hay.includes(k); }) || null;
+  }
+  function checkBlocked() {
+    const hit = blockedHit($('#req-title').value, $('#req-artist').value);
+    const w = $('#req-warn');
+    w.hidden = !hit;
+    if (hit) w.textContent = '⛔ ' + t('blocked_warn', { w: hit });
+  }
+  let ARTISTS = null, ARTISTS_N = null;
+  async function loadArtists() {
+    if (ARTISTS) return;
+    try {
+      const r = await fetch('/artists.json');
+      ARTISTS = await r.json();
+    } catch { ARTISTS = []; }
+    ARTISTS_N = ARTISTS.map(normTxt);
+  }
+  function suggest(q) {
+    const nq = normTxt(q).trim();
+    if (nq.length < 2 || !ARTISTS) return [];
+    const starts = [], has = [];
+    ARTISTS_N.forEach((n, i) => {
+      if (n.trim().startsWith(nq)) starts.push(i);
+      else if (n.includes(' ' + nq)) has.push(i);
+    });
+    return [...starts, ...has].slice(0, 6).map((i) => ARTISTS[i]);
+  }
+  const acList = $('#artist-ac');
+  function hideAc() { acList.hidden = true; acList.innerHTML = ''; }
+  $('#req-artist').addEventListener('focus', loadArtists);
+  $('#req-artist').addEventListener('input', () => {
+    checkBlocked();
+    const list = suggest($('#req-artist').value);
+    if (!list.length) { hideAc(); return; }
+    acList.innerHTML = list.map((n) => `<li role="option" data-name="${esc(n)}">${esc(n)}</li>`).join('');
+    acList.hidden = false;
+  });
+  $('#req-title').addEventListener('input', checkBlocked);
+  $('#req-artist').addEventListener('blur', () => setTimeout(hideAc, 150));
+  acList.addEventListener('pointerdown', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    e.preventDefault(); // ať pole neztratí fokus dřív, než se jméno doplní
+    $('#req-artist').value = li.getAttribute('data-name');
+    hideAc();
+    checkBlocked();
+  });
+
+  /* ---------- Oznámení hostovi ---------- */
+  const pushKey = () => 'pushState_' + myCode;
+  function pushIsOn() {
+    try { return localStorage.getItem(pushKey()) === '1' && 'Notification' in window && Notification.permission === 'granted'; } catch { return false; }
+  }
+  function renderPushBtn() {
+    const b = $('#push-btn');
+    if (!b) return;
+    const possible = ('Notification' in window && 'serviceWorker' in navigator) || isIOS();
+    b.hidden = !possible;
+    b.textContent = pushIsOn() ? t('push_host_on') : t('push_host_btn');
+    b.classList.toggle('on', pushIsOn());
+  }
+  $('#push-btn').addEventListener('click', async () => {
+    if (pushIsOn()) {
+      const sub = await currentPushSub();
+      if (sub) { socket.emit('push:unsubscribe', { subscription: sub.toJSON() }); try { await sub.unsubscribe(); } catch { /* ignore */ } }
+      try { localStorage.setItem(pushKey(), '0'); } catch { /* ignore */ }
+      renderPushBtn(); toast(t('push_off'));
+      return;
+    }
+    const r = await enablePush(socket, 'host', myCode);
+    if (!r.ok) { toast(pushErrorText(r.error)); return; }
+    try { localStorage.setItem(pushKey(), '1'); } catch { /* ignore */ }
+    renderPushBtn(); toast(t('notif_on'));
+  });
+
   /* ---------- Hlasování ---------- */
   function vote(id, dir) {
     socket.emit('host:vote', { code: myCode, id, dir }, (res) => {
@@ -611,6 +712,7 @@
 
   /* ---------- Render ---------- */
   function renderAll() {
+    renderNow();
     renderMine();
     renderFloor();
     renderBadges();
