@@ -654,6 +654,7 @@
     const playing = r.status === 'playing';
     return `
       <article class="req-card dj-card setcard ${playing ? 'nowplaying' : ''}" data-id="${esc(r.id)}">
+        <span class="drag-handle" title="Přetáhni nahoru / dolů" aria-label="Přetáhni">⠿</span>
         <span class="play-no">${esc(r.queueIndex)}</span>
         <div class="dj-card-main">
           <strong>${esc(r.title)}</strong>
@@ -675,7 +676,9 @@
     return Array.from({ length: 22 }, () => '<i></i>').join('');
   }
 
+  let dragging = false, renderLater = false;
   function render() {
+    if (dragging) { renderLater = true; return; }
     const all = Object.values(state.requests);
     const pending = all.filter((r) => r.status === 'pending').sort((a, b) => b.votes?.up - a.votes?.up || a.requestedAt - b.requestedAt);
     const accepted = all.filter((r) => r.status === 'accepted' || r.status === 'playing');
@@ -726,6 +729,61 @@
       return;
     }
   });
+
+  /* ---------- Přetahování karet v setlistu ---------- */
+  (function setupDrag() {
+    const list = $('#setlist');
+    let card = null, startY = 0, moved = false, scrollTimer = null, lastY = 0;
+
+    function cards() { return [...list.querySelectorAll('.setcard')]; }
+
+    function finish(commit) {
+      clearInterval(scrollTimer); scrollTimer = null;
+      if (!card) return;
+      card.classList.remove('dragging');
+      document.body.classList.remove('is-dragging');
+      const ids = cards().map((c) => c.getAttribute('data-id'));
+      card = null; dragging = false;
+      if (commit && moved) socket.emit('dj:reorder', { ids });
+      if (renderLater) { renderLater = false; render(); }
+    }
+
+    function onMove(e) {
+      if (!card) return;
+      lastY = e.clientY;
+      const others = cards().filter((c) => c !== card);
+      let before = null;
+      for (const c of others) {
+        const b = c.getBoundingClientRect();
+        if (e.clientY < b.top + b.height / 2) { before = c; break; }
+      }
+      const cur = card.nextElementSibling;
+      const target = before || null;
+      if (target !== cur && !(target === null && cur === null)) {
+        if (Math.abs(e.clientY - startY) > 4) moved = true;
+        list.insertBefore(card, target);
+      }
+    }
+
+    list.addEventListener('pointerdown', (e) => {
+      const h = e.target.closest('.drag-handle');
+      if (!h) return;
+      card = h.closest('.setcard');
+      if (!card) return;
+      e.preventDefault();
+      dragging = true; moved = false; startY = lastY = e.clientY;
+      card.classList.add('dragging');
+      document.body.classList.add('is-dragging');
+      try { h.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      scrollTimer = setInterval(() => {
+        if (lastY < 80) window.scrollBy(0, -12);
+        else if (lastY > window.innerHeight - 80) window.scrollBy(0, 12);
+      }, 16);
+    });
+    list.addEventListener('pointermove', onMove);
+    list.addEventListener('pointerup', () => finish(true));
+    list.addEventListener('pointercancel', () => finish(false));
+  })();
 
   /* ---------- Řazení setlistu ---------- */
   document.querySelectorAll('.sort-toggle button').forEach((b) => {

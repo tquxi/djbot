@@ -1095,6 +1095,27 @@ io.on('connection', (socket) => {
     ack && ack({ ok: true });
   });
 
+  socket.on('dj:reorder', ({ ids }, ack) => {
+    const ev = djGuard();
+    if (!ev || !Array.isArray(ids)) { ack && ack({ ok: false }); return; }
+    const active = [...ev.requests.values()]
+      .filter((r) => r.status === 'accepted' || r.status === 'playing')
+      .sort((a, b) => a.queueIndex - b.queueIndex);
+    const byId = new Map(active.map((r) => [r.id, r]));
+    const seen = new Set();
+    const order = [];
+    ids.forEach((id) => { if (byId.has(id) && !seen.has(id)) { seen.add(id); order.push(byId.get(id)); } });
+    active.forEach((r) => { if (!seen.has(r.id)) order.push(r); });
+    const slots = active.map((r) => r.queueIndex);
+    const changed = [];
+    order.forEach((r, i) => { if (r.queueIndex !== slots[i]) { r.queueIndex = slots[i]; changed.push(r); } });
+    if (changed.length) {
+      saveStore();
+      changed.forEach((r) => broadcast(ev, 'request:update', ser(ev, r)));
+    }
+    ack && ack({ ok: true });
+  });
+
   socket.on('dj:bpm', ({ id, bpm }, ack) => {
     const ev = djGuard();
     const r = ev && ev.requests.get(id);
